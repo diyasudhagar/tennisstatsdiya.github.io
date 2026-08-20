@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ATP Tennis Analytics & Top 20 Rankings</title>
+    <style>
+        :root {
+            --court-green: #1b4332;
+            --court-dark: #081c15;
+            --neon-yellow: #ccff00;
+            --court-line: #ffffff;
+            --card-bg: #112a21;
+            --text-light: #f8f9fa;
+            --text-muted: #b7e4c7;
+            --accent-blue: #00b4d8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--court-dark);
+            color: var(--text-light);
+            line-height: 1.6;
+            background-image: 
+                linear-gradient(rgba(255,255,255,0.03) 2px, transparent 2px),
+                linear-gradient(90deg, rgba(255,255,255,0.03) 2px, transparent 2px);
+            background-size: 50px 50px;
+        }
+
+        header {
+            background-color: var(--court-green);
+            padding: 2rem 1rem;
+            text-align: center;
+            border-bottom: 4px solid var(--neon-yellow);
+            position: relative;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            color: var(--neon-yellow);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            margin-top: 0.5rem;
+        }
+
+        nav {
+            display: flex;
+            justify-content: center;
+            background-color: rgba(0, 0, 0, 0.4);
+            padding: 0.75rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(5px);
+        }
+
+        nav a {
+            color: var(--text-light);
+            text-decoration: none;
+            margin: 0 15px;
+            font-weight: bold;
+            transition: color 0.3s;
+        }
+
+        nav a:hover {
+            color: var(--neon-yellow);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        .section-title {
+            color: var(--neon-yellow);
+            border-bottom: 2px solid var(--neon-yellow);
+            padding-bottom: 0.5rem;
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Spotlight Cards */
+        .spotlight-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .player-card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            border: 1px solid var(--court-green);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.4);
+            overflow: hidden;
+            transition: transform 0.3s;
+        }
+
+        .player-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--neon-yellow);
+        }
+
+        .card-header {
+            background-color: var(--court-green);
+            padding: 1rem;
+            border-bottom: 2px solid var(--neon-yellow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-header h3 {
+            font-size: 1.5rem;
+            color: var(--text-light);
+        }
+
+        .rank-badge {
+            background-color: var(--neon-yellow);
+            color: var(--court-dark);
+            font-weight: bold;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        .card-body {
+            padding: 1.2rem;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+        }
+
+        .stat-value {
+            font-weight: bold;
+            color: var(--text-light);
+        }
+
+        /* Table Styling */
+        .table-container {
+            overflow-x: auto;
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            border: 1px solid var(--court-green);
+            margin-bottom: 3rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            background-color: var(--court-green);
+            color: var(--neon-yellow);
+            padding: 1rem;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 0.8rem 1rem;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        tr:hover {
+            background-color: rgba(204, 255, 0, 0.05);
+        }
+
+        /* Glossary Grid */
+        .glossary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .term-card {
+            background-color: var(--card-bg);
+            padding: 1.2rem;
+            border-radius: 8px;
+            border-left: 4px solid var(--neon-yellow);
+        }
+
+        .term-title {
+            color: var(--neon-yellow);
+            font-size: 1.1rem;
+            margin-bottom: 0.4rem;
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            background-color: var(--court-dark);
+            color: var(--text-muted);
+            border-top: 1px solid var(--court-green);
+            margin-top: 2rem;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🎾 ATP Tennis Analytics</h1>
+        <p>Live Head-to-Head Spotlights, World Rankings & Technical Breakdown</p>
+    </header>
+
+    <nav>
+        <a href="#spotlight">Marquee Players</a>
+        <a href="#rankings">Top 20 ATP Rankings</a>
+        <a href="#glossary">Tennis Terminology</a>
+    </nav>
+
+    <div class="container">
+
+        <!-- Marquee Players Section -->
+        <section id="spotlight">
+            <h2 class="section-title">⭐ Rivalry Spotlight</h2>
+            <div class="spotlight-grid">
+                
+                <!-- Jannik Sinner -->
+                <div class="player-card">
+                    <div class="card-header">
+                        <h3>Jannik Sinner 🇮🇹</h3>
+                        <span class="rank-badge">World No. 1</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="stat-row">
+                            <span class="stat-label">ATP Points:</span>
+                            <span class="stat-value">13,450 pts</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Turned Pro / Playing Since:</span>
+                            <span class="stat-value">2018 (Age 3)</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">First Serve Accuracy:</span>
+                            <span class="stat-value">64%</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Second Serve Points Won:</span>
+                            <span class="stat-value">57.2%</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Strongest Shot:</span>
+                            <span class="stat-value">Flat Two-Handed Backhand</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Grand Slam Titles:</span>
+                            <span class="stat-value">5 Titles</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Carlos Alcaraz -->
+                <div class="player-card">
+                    <div class="card-header">
+                        <h3>Carlos Alcaraz 🇪🇸</h3>
+                        <span class="rank-badge">World No. 2</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="stat-row">
+                            <span class="stat-label">ATP Points:</span>
+                            <span class="stat-value">8,160 pts</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Turned Pro / Playing Since:</span>
+                            <span class="stat-value">2018 (Age 4)</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">First Serve Accuracy:</span>
+                            <span class="stat-value">69.2%</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Second Serve Points Won:</span>
+                            <span class="stat-value">55.8%</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Strongest Shot:</span>
+                            <span class="stat-value">Heavy Forehand / Disguised Drop Shot</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Grand Slam Titles:</span>
+                            <span class="stat-value">7 Titles</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Top 20 ATP Rankings Section -->
+        <section id="rankings">
+            <h2 class="section-title">📊 Top 20 ATP Men's Rankings & Serve Stats</h2>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Player</th>
+                            <th>Country</th>
+                            <th>ATP Points</th>
+                            <th>Started Playing (Pro)</th>
+                            <th>1st Serve %</th>
+                            <th>2nd Serve %</th>
+                            <th>Strongest Weapon</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>1</strong></td>
+                            <td>Jannik Sinner</td>
+                            <td>🇮🇹 ITA</td>
+                            <td>13,450</td>
+                            <td>2018</td>
+                            <td>64.0%</td>
+                            <td>57.2%</td>
+                            <td>Baseline Power / Backhand</td>
+                        </tr>
+                        <tr>
+                            <td><strong>2</strong></td>
+                            <td>Carlos Alcaraz</td>
+                            <td>🇪🇸 ESP</td>
+                            <td>8,160</td>
+                            <td>2018</td>
+                            <td>69.2%</td>
+                            <td>55.8%</td>
+                            <td>Forehand / Court Mobility</td>
+                        </tr>
+                        <tr>
+                            <td><strong>3</strong></td>
+                            <td>Alexander Zverev</td>
+                            <td>🇩🇪 GER</td>
+                            <td>8,090</td>
+                            <td>2013</td>
+                            <td>70.1%</td>
+                            <td>51.4%</td>
+                            <td>First Serve / Backhand</td>
+                        </tr>
+                        <tr>
+                            <td><strong>4</strong></td>
+                            <td>Felix Auger-Aliassime</td>
+                            <td>🇨🇦 CAN</td>
+                            <td>4,740</td>
+                            <td>2017</td>
+                            <td>65.3%</td>
+                            <td>52.1%</td>
+                            <td>First Serve / Inside-Out Forehand</td>
+                        </tr>
+                        <tr>
+                            <td><strong>5</strong></td>
+                            <td>Novak Djokovic</td>
+                            <td>🇸🇷 SRB</td>
+                            <td>3,760</td>
+                            <td>2003</td>
+                            <td>64.8%</td>
+                            <td>56.1%</td>
+                            <td>Return of Serve / Backhand</td>
+                        </tr>
+                        <tr>
+                            <td><strong>6</strong></td>
+                            <td>Ben Shelton</td>
+                            <td>🇺🇸 USA</td>
+                            <td>3,670</td>
+                            <td>2022</td>
+                            <td>66.2%</td>
+                            <td>53.5%</td>
+                            <td>Kick Serve / Left-Handed Forehand</td>
+                        </tr>
+                        <tr>
+                            <td><strong>7</strong></td>
+                            <td>Daniil Medvedev</td>
+                            <td>🇦🇮 RUS</td>
+                            <td>3,580</td>
+                            <td>2014</td>
+                            <td>63.5%</td>
+                            <td>49.8%</td>
+                            <td>Deep Baseline Defense / Serve</td>
+                        </tr>
+                        <tr>
+                            <td><strong>8</strong></td>
+                            <td>Alex de Minaur</td>
+                            <td>🇦🇺 AUS</td>
+                            <td>3,560</td>
+                            <td>2015</td>
+                            <td>58.9%</td>
+                            <td>53.0%</td>
+                            <td>Speed / Counter-punching</td>
+                        </tr>
+                        <tr>
+                            <td><strong>9</strong></td>
+                            <td>Taylor Fritz</td>
+                            <td>🇺🇸 USA</td>
+                            <td>3,375</td>
+                            <td>2015</td>
+                            <td>61.4%</td>
+                            <td>52.8%</td>
+                            <td>Flat Forehand / Serve</td>
+                        </tr>
+                        <tr>
+                            <td><strong>10</strong></td>
+                            <td>Flavio Cobolli</td>
+                            <td>🇮🇹 ITA</td>
+                            <td>3,330</td>
+                            <td>2020</td>
+                            <td>61.0%</td>
+                            <td>51.2%</td>
+                            <td>Aggressive Forehand</td>
+                        </tr>
+                        <tr>
+                            <td><strong>11</strong></td>
+                            <td>Rafael Jodar</td>
+                            <td>🇪🇸 ESP</td>
+                            <td>2,621</td>
+                            <td>2024</td>
+                            <td>62.5%</td>
+                            <td>50.1%</td>
+                            <td>Topspin Forehand</td>
+                        </tr>
+                        <tr>
+                            <td><strong>12</strong></td>
+                            <td>Learner Tien</td>
+                            <td>🇺🇸 USA</td>
+                            <td>2,545</td>
+                            <td>2023</td>
+                            <td>64.1%</td>
+                            <td>51.9%</td>
+                            <td>Court Craft / Placement</td>
+                        </tr>
+                        <tr>
+                            <td><strong>13</strong></td>
+                            <td>Alexander Bublik</td>
+                            <td>🇰🇿 KAZ</td>
+                            <td>2,525</td>
+                            <td>2016</td>
+                            <td>59.8%</td>
+                            <td>46.2%</td>
+                            <td>Trick Shots / Underarm Serve</td>
+                        </tr>
+                        <tr>
+                            <td><strong>14</strong></td>
+                            <td>Jiri Lehecka</td>
+                            <td>🇨🇿 CZE</td>
+                            <td>2,470</td>
+                            <td>2020</td>
+                            <td>63.2%</td>
+                            <td>52.0%</td>
+                            <td>Heavy Drive Forehand</td>
+                        </tr>
+                        <tr>
+                            <td><strong>15</strong></td>
+                            <td>Lorenzo Musetti</td>
+                            <td>🇮🇹 ITA</td>
+                            <td>2,415</td>
+                            <td>2019</td>
+                            <td>60.5%</td>
+                            <td>51.8%</td>
+                            <td>One-Handed Backhand / Slice</td>
+                        </tr>
+                        <tr>
+                            <td><strong>16</strong></td>
+                            <td>Jakub Mensik</td>
+                            <td>🇨🇿 CZE</td>
+                            <td>2,395</td>
+                            <td>2022</td>
+                            <td>65.8%</td>
+                            <td>52.4%</td>
+                            <td>Serve & First Ball Strike</td>
+                        </tr>
+                        <tr>
+                            <td><strong>17</strong></td>
+                            <td>Casper Ruud</td>
+                            <td>🇳🇴 NOR</td>
+                            <td>2,385</td>
+                            <td>2015</td>
+                            <td>64.7%</td>
+                            <td>54.1%</td>
+                            <td>Heavy Clay Topsin Forehand</td>
+                        </tr>
+                        <tr>
+                            <td><strong>18</strong></td>
+                            <td>Andrey Rublev</td>
+                            <td>🇦🇮 RUS</td>
+                            <td>2,230</td>
+                            <td>2014</td>
+                            <td>62.1%</td>
+                            <td>50.9%</td>
+                            <td>Inside-Out Forehand</td>
+                        </tr>
+                        <tr>
+                            <td><strong>19</strong></td>
+                            <td>Valentin Vacherot</td>
+                            <td>🇲🇨 MON</td>
+                            <td>2,186</td>
+                            <td>2021</td>
+                            <td>63.0%</td>
+                            <td>50.5%</td>
+                            <td>Consistent Baseline Rallying</td>
+                        </tr>
+                        <tr>
+                            <td><strong>20</strong></td>
+                            <td>Luciano Darderi</td>
+                            <td>🇮🇹 ITA</td>
+                            <td>2,175</td>
+                            <td>2020</td>
+                            <td>61.8%</td>
+                            <td>51.0%</td>
+                            <td>Clay-Court Forehand Spin</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Glossary Section -->
+        <section id="glossary">
+            <h2 class="section-title">📖 Tennis Terminology & Stat Definitions</h2>
+            <div class="glossary-grid">
+                
+                <div class="term-card">
+                    <div class="term-title">First Serve Accuracy (%)</div>
+                    <p>The percentage of a player's initial serves that land legally within the opponent's service box on the first attempt.</p>
+                </div>
+
+                <div class="term-card">
+                    <div class="term-title">Second Serve Points Won (%)</div>
+                    <p>The percentage of points a server wins when relying on their second serve (after faulting on their first attempt).</p>
+                </div>
+
+                <div class="term-card">
+                    <div class="term-title">ATP Points</div>
+                    <p>Ranking points accumulated based on a player's performance in ATP sanctioned tournaments over a rolling 52-week period.</p>
+                </div>
+
+                <div class="term-card">
+                    <div class="term-title">Ace</div>
+                    <p>A legal serve that touches the ground inside the opponent's service box and is not touched at all by the receiver's racquet.</p>
+                </div>
+
+                <div class="term-card">
+                    <div class="term-title">Break Point</div>
+                    <p>A situation where the receiving player needs only one more point to win the game (breaking the opponent's serve).</p>
+                </div>
+
+                <div class="term-card">
+                    <div class="term-title">Unforced Error</div>
+                    <p>A shot missed by a player that was not caused by a difficult or challenging shot from the opponent.</p>
+                </div>
+
+                <div class="term-card">
+                    <div class="term-title">Winner</div>
+                    <p>A shot during a rally that lands in court and cannot be touched or reached by the opponent before bouncing twice.</p>
+                </div>
+
+                <div class="term-card">
+                    <div class="term-title">Hold of Serve</div>
+                    <p>When the player serving successfully wins the game they are serving in.</p>
+                </div>
+
+            </div>
+        </section>
+
+    </div>
+
+    <footer>
+        <p>&copy; 2026 ATP Tennis Statistics Dashboard. Designed with HTML & CSS.</p>
+    </footer>
+
+</body>
+</html>
